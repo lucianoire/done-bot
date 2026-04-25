@@ -1,11 +1,51 @@
-import { Client, GatewayIntentBits, PermissionFlagsBits } from "discord.js";
+import {
+  Client,
+  GatewayIntentBits,
+  PermissionFlagsBits,
+  REST,
+  Routes,
+  SlashCommandBuilder
+} from "discord.js";
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds]
 });
 
-client.once("ready", () => {
+async function registerCommands() {
+  const commands = [
+    new SlashCommandBuilder()
+      .setName("d")
+      .setDescription("Mark ticket as done.")
+      .addUserOption(option =>
+        option
+          .setName("buyer")
+          .setDescription("Buyer/customer to DM")
+          .setRequired(true)
+      )
+      .toJSON()
+  ];
+
+  const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
+
+  await rest.put(
+    Routes.applicationGuildCommands(
+      process.env.CLIENT_ID,
+      process.env.GUILD_ID
+    ),
+    { body: commands }
+  );
+
+  console.log("/d command registered.");
+}
+
+client.once("ready", async () => {
   console.log(`Logged in as ${client.user.tag}`);
+
+  try {
+    await registerCommands();
+  } catch (error) {
+    console.error("Failed to register /d command:", error);
+  }
 });
 
 client.on("interactionCreate", async interaction => {
@@ -46,12 +86,10 @@ _ _`
       await interaction.editReply("Done. DM sent to buyer.");
     } catch (dmError) {
       console.log("DM failed:", dmError);
-
       await interaction.editReply(
         "Done, pero hindi ma-DM yung buyer. Baka naka-off DMs niya."
       );
     }
-
   } catch (error) {
     console.error(error);
 
