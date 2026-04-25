@@ -69,7 +69,7 @@ client.on("interactionCreate", async interaction => {
       lockPermissions: false
     });
 
-    await channel.setName("done-pls-vouch");
+    await channel.setName("order﹒done");
 
     try {
       await buyer.send({
